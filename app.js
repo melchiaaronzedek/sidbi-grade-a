@@ -11,7 +11,7 @@
 
 var EXAM = new Date(2026, 11, 27, 9, 0, 0);      // Phase I and Phase II, Sunday 27 December 2026 (SIDBI Advt. 8/2026-27)
 var MAINS = EXAM;
-var VER = "6b3f95f89f";
+var VER = "c00e2388b6";
 var BRAND = "SIDBI Compass";
 
 /* ── helpers ── */
@@ -162,7 +162,7 @@ function quiz(cfg) {
   host.className = "quiz";
   function draw(refocus) {
     var q = cfg.qs[i], picked = cfg.get(i), shown = (picked != null || cfg.locked) && !cfg.hide;
-    var brief = q.dir ? '<div class="brief"><span class="t">Directions</span><p>' + h(q.dir).replace(/\n/g, "<br>") + '</p></div>' : '';
+    var brief = q.dir ? '<div class="brief"><span class="t">Directions</span>' + dirHTML(q.dir) + '</div>' : '';
     var sm = { r: 0, w: 0, d: 0 };
     if (!cfg.hide) cfg.qs.forEach(function (x, k) { var v = cfg.get(k); if (v != null) { sm.d++; if (v === x.a) sm.r++; else sm.w++; } });
     host.classList.toggle("pq", !cfg.hide);
@@ -263,7 +263,7 @@ function examHall(cfg) {
       '<div class="ex-body"><div class="ex-main">' +
           '<div class="ex-qh"><b>Question ' + (i + 1) + '</b><span class="ex-mk">Marks <em class="p">+' + fmtM(plusOf(q, cfg.kind)) + '</em> <em class="m">−' + fmtM(minusOf(q, cfg.kind)) + '</em></span>' +
             '<span class="ex-tq">Time on this question <b id="extq">' + fmt(spent()) + '</b></span></div>' +
-          '<div class="ex-q">' + (q.dir ? '<div class="brief"><span class="t">Directions</span><p>' + h(q.dir).replace(/\n/g, "<br>") + '</p></div>' : '') +
+          '<div class="ex-q">' + (q.dir ? '<div class="brief"><span class="t">Directions</span>' + dirHTML(q.dir) + '</div>' : '') +
             '<div class="qstem">' + stemHTML(q) + '</div>' +
             '<div class="ex-opts" role="radiogroup" aria-label="Options">' + q.o.map(function (o, k) {
               return '<label class="ex-opt' + (pend === k ? ' on' : '') + '"><input type="radio" name="exo" value="' + k + '"' + (pend === k ? ' checked' : '') + '><i>' + "ABCDE"[k] + '</i><span>' + optHTML(o) + '</span></label>'; }).join("") + '</div>' +
@@ -867,6 +867,22 @@ function writtenCount() { var n = 0; Object.keys(ST.wr).forEach(function (k) { v
 var WK = { essay: "Essays", letter: "Letters and office notes", precis: "Precis", comprehension: "Comprehension" };
 function wTarget(q) { return q.words || (q.m === 15 ? 280 : q.m === 10 ? 190 : 250); }
 function wMins(q) { return q.mins || (q.m === 15 ? 16 : q.m === 10 ? 12 : 20); }
+// directions: lines with " | " become a table, the rest stay as text
+function dirHTML(d) {
+  var out = "", txt = [], rows = [];
+  function ft() { if (txt.length) { out += "<p>" + txt.join("<br>") + "</p>"; txt = []; } }
+  function fr() {
+    if (rows.length > 1) { ft(); out += '<div class="dt-w"><table class="dt"><thead><tr>' + rows[0].map(function (c) { return "<th>" + h(c).replace(/pplications/g, "ppli&shy;cations").replace(/pproved/g, "p&shy;proved").replace(/nvestment/g, "nvest&shy;ment").replace(/egistrations/g, "egis&shy;trations") + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.slice(1).map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + h(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
+    else if (rows.length) txt.push(h(rows[0].join(" | ")));
+    rows = [];
+  }
+  String(d).split("\n").forEach(function (l) {
+    if (l.indexOf(" | ") > 0) { var c = l.split(" | ").map(function (x) { return x.trim(); }); if (rows.length && rows[0].length !== c.length) fr(); rows.push(c); }
+    else { fr(); txt.push(h(l)); }
+  });
+  fr(); ft(); return out;
+}
 function hb(x) { return h(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[([^\]\/]+)\/([^\]]+)\]\]/g, '<span class="fr"><i>$1</i><i>$2</i></span>').replace(/\s*\{(PYQ|SIDBI)(?: ([\d, ]+))?\}/g, function (_, k, y) { return ' <span class="pyq' + (k === "SIDBI" ? ' y26' : '') + '">' + (k === "SIDBI" ? "SIDBI" : "Asked") + (y ? " " + y.split(/,\s*/).filter(Boolean).map(function (v) { return "’" + v.slice(2); }).join(" ") : "") + '</span>'; }); }
 function modelHTML(q, long) { var L = long ? q.modelLong : q.model; return '<div class="wm">' + (L || []).map(function (x) { return /^[•\-]\s/.test(x) ? '<p class="wm-b">' + hb(x.replace(/^[•\-]\s/, "")) + '</p>' : '<p>' + hb(x).replace(/\n/g, "<br>") + '</p>'; }).join("") + '</div>'; }
 function skelHTML(q) { return '<ol class="pts">' + (q.skeleton || []).map(function (x) { return '<li>' + h(x) + '</li>'; }).join("") + '</ol>'; }
@@ -980,7 +996,7 @@ V["day"] = function (id) {
   var d = (D.days || []).filter(function (y) { return y.id === id; })[0]; if (!d) return blank();
   var S = d.parts.map(partState), nx = -1; S.forEach(function (s, k) { if (nx < 0 && s.st < 2) nx = k; });
   var tot = 0; [1, 2, 3].forEach(function (k) { if (S[k].st === 2) tot += S[k].m; });
-  return '<section class="head"><a class="kicker" href="#/mocks">&#8592; Mocks</a><h1 class="page-h reveal">' + h(d.label) + '</h1><p class="lede reveal">Four hours, in the order SIDBI runs them: Phase I, then the three Phase II papers. Take a real two-minute gap between papers and nothing more. ' + (nx < 0 ? 'Finished: <b>' + fmtM(tot) + ' of 200</b> in Phase II.' : '') + '</p></section>' +
+  return '<section class="head"><a class="kicker" href="#/mocks">&#8592; Mocks</a><h1 class="page-h reveal">' + h(d.label) + '</h1><p class="lede reveal">Four hours, in the order SIDBI runs them: Phase I, then the three Phase II papers. Take a real two-minute gap between papers and nothing more. ' + (d.note ? h(d.note) + ' ' : '') + (nx < 0 ? 'Finished: <b>' + fmtM(tot) + ' of 200</b> in Phase II.' : '') + '</p></section>' +
     '<div class="list">' + d.parts.map(function (p, k) { var s = S[k], href = p.k === "w" ? "#/wset/" + p.id : "#/mock/" + p.id;
       return '<a class="item reveal' + (s.st === 2 ? ' done' : '') + '" href="' + href + '"><span class="num">' + (k + 1) + '</span><span><span class="t">' + h(p.t) + '</span><span class="d">' + h(p.d) + '</span></span><span class="end">' + (s.st === 2 ? '<b>' + fmtM(s.m) + '</b>of ' + fmtM(s.max) : s.st === 1 ? 'In progress' : k === nx ? 'Start ' + arr() : '') + '</span></a>'; }).join("") + '</div>' + foot();
 };
@@ -1034,7 +1050,9 @@ V["mocks"] = function () {
           '<span class="end">' + (s ? '<b>' + fmtM(s.marks) + '</b>of ' + fmtM(s.max) : '') + '</span></a><a class="mr-key" href="#/mock/' + encodeURIComponent(p.id) + '/paper">With answers' + arr() + '</a></div>';
       }).join("") + '</div></section>';
     }).join("") +
-    ((D.wsets || []).length ? '<section class="band"><h2 class="sec-h reveal">Typed papers</h2><div class="list" style="margin-top:18px">' + D.wsets.map(setRow).join("") + '</div></section>' : '') + foot();
+    ((D.wsets || []).length ? '<section class="band"><h2 class="sec-h reveal">Typed papers</h2><div class="list" style="margin-top:18px">' + D.wsets.map(setRow).join("") + '</div></section>' : '') +
+    ((D.outside || []).length ? '<section class="band"><h2 class="sec-h reveal">Tests on other sites</h2><p class="muted reveal" style="margin-top:8px">The real 2023 and 2016 papers, and the test series worth one free try.</p><div class="list" style="margin-top:18px">' + D.outside.map(function (x) {
+      return '<a class="item reveal" href="' + h(x.url) + '" target="_blank" rel="noopener" style="grid-template-columns:minmax(0,1fr) auto"><span><span class="t">' + h(x.t) + '</span><span class="d">' + h(x.d) + '</span></span><span class="end">' + arr() + '</span></a>'; }).join("") + '</div></section>' : '') + foot();
 };
 
 V["mock"] = function (pid) {
@@ -1065,7 +1083,7 @@ V["mockpaper"] = function (pid) {
     ord.map(function (k) {
       return '<section class="band kp-sec" id="kp-' + k + '"><h2 class="sec-h">' + h(secOf(k).name) + '</h2>' + by[k].map(function (q) {
         n++;
-        return '<article class="kp-q"><div class="qbar"><span class="c">Q' + n + (q.t ? ' · ' + h(q.t) : '') + '</span></div>' + (q.dir ? '<div class="brief"><span class="t">Directions</span><p>' + h(q.dir).replace(/\n/g, "<br>") + '</p></div>' : '') +
+        return '<article class="kp-q"><div class="qbar"><span class="c">Q' + n + (q.t ? ' · ' + h(q.t) : '') + '</span></div>' + (q.dir ? '<div class="brief"><span class="t">Directions</span>' + dirHTML(q.dir) + '</div>' : '') +
           '<div class="qstem">' + stemHTML(q) + '</div><div class="opts kp-o">' + q.o.map(function (o, j) {
             return '<div class="opt' + (j === q.a ? ' ok' : '') + '"><em>' + "ABCDE"[j] + '</em><span>' + optHTML(o) + '</span>' + (j === q.a ? '<b class="mk ok" aria-label="Correct answer">✓</b>' : '') + '</div>'; }).join("") + '</div>' +
           '<div class="why ok"><span class="t">Answer ' + "ABCDE"[q.a] + '</span><p>' + (q.e ? h(q.e).replace(/\n/g, "<br>") : optHTML(q.o[q.a])) + '</p></div></article>';
