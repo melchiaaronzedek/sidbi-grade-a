@@ -11,7 +11,7 @@
 
 var EXAM = new Date(2026, 11, 27, 9, 0, 0);      // Phase I and Phase II, Sunday 27 December 2026 (SIDBI Advt. 8/2026-27)
 var MAINS = EXAM;
-var VER = "4e33678245";
+var VER = "6b3f95f89f";
 var BRAND = "SIDBI Compass";
 
 /* ── helpers ── */
@@ -492,6 +492,46 @@ function notesV4(N) {
       '<button role="tab" data-nm="full" aria-selected="' + (mode === "full") + '">Full notes <small>' + C.length + ' chapters</small></button><i aria-hidden="true"></i></div>' +
     '<div class="nv-body">' + recap + full + '</div></div>';
 }
+/* easy words: the first time a hard word appears in a view it gets a dotted line; tapping it opens a plain meaning */
+var GL = null;
+function glIndex() {
+  if (GL) return GL;
+  var T = (D.easy || {}).terms || [], map = {}, alts = [];
+  T.forEach(function (t, i) { t.a.forEach(function (w) { map[w.toLowerCase()] = i; alts.push(w); }); });
+  alts.sort(function (a, b) { return b.length - a.length; });
+  GL = { T: T, map: map, re: alts.length ? new RegExp("(^|[^A-Za-z-])(" + alts.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")(s?)(?![A-Za-z-])", "i") : null };
+  return GL;
+}
+function glMark(root) {
+  var G = glIndex(); if (!G.re || !root) return;
+  var seen = {}, W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+    return n.parentElement.closest("h1,h2,h3,h4,button,a,summary,svg,code,.pyq,.nch-n,.mm,.fr,.nv-pick,.nv-toc,.nv-sheet,thead") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), L = [], n;
+  while ((n = W.nextNode())) L.push(n);
+  L.forEach(function (n) {
+    var from = 0, m;
+    while ((m = n.data.slice(from).match(G.re))) {
+      var at = from + m.index + m[1].length, len = m[2].length + m[3].length, i = G.map[m[2].toLowerCase()];
+      if (seen[i]) { from = at + len; continue; }
+      seen[i] = 1;
+      var w = n.splitText(at), rest = w.splitText(len), b = document.createElement("button");
+      b.type = "button"; b.className = "gl"; b.dataset.gl = i; b.setAttribute("aria-label", w.data + ", show the easy meaning"); b.textContent = w.data;
+      w.parentNode.replaceChild(b, w); n = rest; from = 0;
+    }
+  });
+}
+function glClose() { var p = el(".glp"); if (p) p.remove(); els(".gl.on").forEach(function (x) { x.classList.remove("on"); }); }
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".gl"), was = b && b.classList.contains("on");
+  if (e.target.closest && e.target.closest(".glp") && !e.target.closest(".glp-x")) return;
+  glClose(); if (!b || was) return;
+  var t = glIndex().T[+b.dataset.gl], p = document.createElement("div");
+  p.className = "glp"; p.setAttribute("role", "status");
+  p.innerHTML = '<button class="glp-x" aria-label="Close">&#215;</button><b>' + h(t.w) + '</b><p>' + h(t.m) + '</p>' + (t.e ? '<p class="glp-e"><i>Example</i> ' + h(t.e) + '</p>' : '');
+  document.body.appendChild(p); b.classList.add("on");
+  if (innerWidth > 720) { var r = b.getBoundingClientRect(); p.style.left = Math.max(12, Math.min(innerWidth - 352, r.left)) + "px"; p.style.top = (r.bottom + p.offsetHeight + 16 < innerHeight ? r.bottom + 8 : Math.max(8, r.top - p.offsetHeight - 8)) + "px"; }
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") glClose(); });
+window.addEventListener("hashchange", glClose);
 function wireNotes() {
   var nv = el(".nv"); if (!nv) return;
   els("[data-toct]", nv).forEach(function (b) { b.addEventListener("click", function () { tocOff = !tocOff; nv.dataset.toc = tocOff ? "off" : "on"; lsSet("sb-toc", tocOff ? "off" : "on"); }); });
@@ -705,7 +745,8 @@ function topicPage(sk, t) {
   function ul(a) { return '<ul class="pts">' + a.map(function (x) { var r = hx(x); return '<li' + (r.hot ? ' class="hot"' : '') + '>' + r.t + '</li>'; }).join("") + '</ul>'; }
   var body = "";
   if (N) {
-    body += step("notes", "Learn", notesV4(N));
+    var ez = ((D.easy || {}).simple || {})[tkey(sk, t)];
+    body += step("notes", "Learn", (ez ? '<div class="ezb reveal"><h3>In simple words</h3><p>' + h(ez) + '</p></div>' : '') + notesV4(N));
     if ((N.formulas || []).length) body += step("formulas", "Formulas, rules and numbers", '<div class="fxg">' + N.formulas.map(function (f) { return '<div class="fxc reveal"><code class="fxm">' + mx(f.f) + '</code>' + (f.note ? '<span>' + mx(f.note) + '</span>' : '') + '</div>'; }).join("") + '</div>');
     if ((N.traps || []).length || (N.method || []).length) body += step("traps", "Traps", '<div class="two">' +
       ((N.method || []).length ? '<div class="note reveal"><h3>How to answer</h3><ol class="pts">' + N.method.map(function (x) { return '<li>' + h(x) + '</li>'; }).join("") + '</ol></div>' : '') +
@@ -1157,9 +1198,17 @@ V["progress"] = function () {
     '<section class="band"><h2 class="sec-h reveal">This browser</h2><p class="muted reveal" style="margin-top:12px">Your progress is saved on this device only.</p><button class="btn quiet sm reveal" id="wipe" style="margin-top:14px">Erase my progress</button></section>' + foot();
 };
 
+/* ── easy meanings ── */
+V["easy"] = function () {
+  var T = ((D.easy || {}).terms || []).slice().sort(function (a, b) { return a.w.toLowerCase() < b.w.toLowerCase() ? -1 : 1; });
+  return '<section class="head"><h1 class="page-h reveal">Easy meanings.</h1><p class="lede reveal">' + T.length + ' hard words from Paper III in plain words. In the notes, tap any word with a dotted line to see the same meaning.</p>' +
+    '<input id="glq" class="glq" type="search" placeholder="Find a word" aria-label="Find a word" autocomplete="off"></section>' +
+    '<div class="gll">' + T.map(function (t) { return '<div class="gli" data-w="' + h((t.a.join(" ") + " " + t.m).toLowerCase()) + '"><b>' + h(t.a.join(" / ")) + '</b><p>' + h(t.m) + '</p>' + (t.e ? '<p class="glp-e"><i>Example</i> ' + h(t.e) + '</p>' : '') + '</div>'; }).join("") + '</div><p class="muted" id="glnone" hidden>No word like that here.</p>' + foot();
+};
+
 /* ── more ── */
 V["more"] = function () {
-  var L = [["#/exam", "Exam pattern and syllabus", "Every paper, the marking, selection and the full syllabus"], ["#/practice", "Practice", "Objective questions by topic, with reasons"], ["#/target", "Cut-off and target marks", "SC cut-offs of two years, what to expect and what to score"], ["#/plan", "The plan", "Hour by hour to 27 December"], ["#/short", "Short notes", "Every Paper III topic on one sheet"], ["#/write", "Typed answers", "Essays, letters and Paper III answers with models"], ["#/asked", "What SIDBI asked", "2022 to 2025, as recalled"], ["#/videos", "Videos", "The best free classes by topic"], ["#/lastday", "Last-day sheet", "Every topic on one page"], ["#/errors", "Error log", (errList().length || "No") + " questions to clear"],
+  var L = [["#/exam", "Exam pattern and syllabus", "Every paper, the marking, selection and the full syllabus"], ["#/practice", "Practice", "Objective questions by topic, with reasons"], ["#/target", "Cut-off and target marks", "SC cut-offs of two years, what to expect and what to score"], ["#/plan", "The plan", "Hour by hour to 27 December"], ["#/short", "Short notes", "Every Paper III topic on one sheet"], ["#/write", "Typed answers", "Essays, letters and Paper III answers with models"], ["#/easy", "Easy meanings", "Hard finance words in plain words"], ["#/asked", "What SIDBI asked", "2022 to 2025, as recalled"], ["#/videos", "Videos", "The best free classes by topic"], ["#/lastday", "Last-day sheet", "Every topic on one page"], ["#/errors", "Error log", (errList().length || "No") + " questions to clear"],
     ["#/progress", "Progress", "Mock scores and accuracy by subject"], ["#/sources", "Sources", "Where the notes and facts come from"]];
   return '<section class="head"><h1 class="page-h reveal">More.</h1></section><div class="list reveal">' + L.map(function (x) {
     return '<a class="item" href="' + x[0] + '" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><span class="t">' + h(x[1]) + '</span><span class="d">' + h(x[2]) + '</span></span><span class="end">' + arr() + '</span></a>';
@@ -1203,7 +1252,7 @@ function route() {
   else if (/^(short|write|wset|day)$/.test(p[0])) { key = p[0]; args = [p[1]]; }
   else if (V[p[0]]) key = p[0];
   else key = "404";
-  var TITLES = { "": "Home", plan: "The plan", learn: "Learn", practice: "Practice", errors: "Error log", mocks: "Mocks", mock: "Mock", mockrun: "Mock in progress", mockresult: "Mock result", mockreview: "Mock review", mockpaper: "Question paper with answers", exam: "Exam pattern and syllabus", short: "Short notes", write: "Typed answers", wset: "Typed paper", day: "Full exam day", asked: "What SIDBI asked", target: "Cut-off and target", lastday: "Last-day sheet", videos: "Videos", progress: "Progress", more: "More", sources: "Sources" };
+  var TITLES = { "": "Home", plan: "The plan", easy: "Easy meanings", learn: "Learn", practice: "Practice", errors: "Error log", mocks: "Mocks", mock: "Mock", mockrun: "Mock in progress", mockresult: "Mock result", mockreview: "Mock review", mockpaper: "Question paper with answers", exam: "Exam pattern and syllabus", short: "Short notes", write: "Typed answers", wset: "Typed paper", day: "Full exam day", asked: "What SIDBI asked", target: "Cut-off and target", lastday: "Last-day sheet", videos: "Videos", progress: "Progress", more: "More", sources: "Sources" };
   document.title = (TITLES[key] ? TITLES[key] + " · " : "") + BRAND;
   var out;
   try { out = V[key] ? V[key].apply(null, args) : blank(); } catch (err) { console.error(err); out = blank("Something went wrong drawing this page."); }
@@ -1225,6 +1274,8 @@ function route() {
 }
 function wire() {
   wireNotes();
+  if (el(".nv")) { glMark(el(".nv-recap")); els(".nch").forEach(glMark); els("#traps,#formulas").forEach(glMark); }
+  var gq = el("#glq"); if (gq) gq.addEventListener("input", function () { var v = gq.value.trim().toLowerCase(), any = false; els(".gli").forEach(function (x) { var on = x.dataset.w.indexOf(v) >= 0; x.hidden = !on; any = any || on; }); el("#glnone").hidden = any; });
   els("[data-plan]").forEach(function (b) { b.addEventListener("change", function () {
     ST.plan[b.dataset.plan] = b.checked; save();
     var ids = []; (D.plan || []).forEach(function (s) { s.tasks.forEach(function (t, k) { ids.push(s.date + "t" + k); }); });
