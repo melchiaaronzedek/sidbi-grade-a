@@ -11,7 +11,7 @@
 
 var EXAM = new Date(2026, 11, 27, 9, 0, 0);      // Phase I and Phase II, Sunday 27 December 2026 (SIDBI Advt. 8/2026-27)
 var MAINS = EXAM;
-var VER = "e7f04b811a";
+var VER = "ee74554d2f";
 var BRAND = "SIDBI Compass";
 
 /* ── helpers ── */
