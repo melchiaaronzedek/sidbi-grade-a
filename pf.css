@@ -1,0 +1,104 @@
+/* NICL AO Compass additions to the shared CGL Compass styles */
+.tbar .tb-tt{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.why .why-n{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
+.ld-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.ld-nav a{text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.task a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.task small{display:block;margin-top:2px}
+.ex-secs span[data-sec]{cursor:pointer}
+.ex-syl{margin-top:14px}
+.ex-sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ex-sh h3{margin:0}
+.ex-off{margin:8px 0 0;color:var(--ink-2);font-size:14.5px;line-height:1.5}
+.ex-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ex-chips a{text-decoration:none;color:var(--ink);background:var(--surface-2,rgba(127,127,127,.12));border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:600}
+.ex-chips a:hover{color:var(--accent)}
+.ex-go{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
+.ex-cnt td{text-align:center}
+.ex-band{margin-top:16px}
+@media print{.rail,.bar,.top,.ld-nav{display:none!important}}
+.nb-text p{margin:0 0 .75em;line-height:1.65;font-size:calc(16px*var(--rs,1))}
+.nb-text p:last-child{margin-bottom:0}
+.nb-text p.hot{background:linear-gradient(transparent 60%,rgba(255,214,10,.18) 0)}
+.fig-s .ln2{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-linecap:round}
+
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.vcard{background:var(--surface);border:1px solid var(--rule);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.vthumb{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#000;cursor:pointer}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.vthumb i{position:absolute;left:50%;top:50%;width:62px;height:44px;margin:-22px 0 0 -31px;border-radius:12px;background:rgba(0,0,0,.72)}
+.vthumb i:after{content:"";position:absolute;left:25px;top:13px;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff}
+.vthumb:hover i{background:#e00}
+.vthumb em{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;font-style:normal;font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px}
+.vframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.vmeta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.vmeta b{font-size:15px;line-height:1.35}
+.vmeta span{font-size:13px;color:var(--ink-3)}
+.vmeta p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.vmeta a{margin-top:6px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none}
+/* maths on a whiteboard */
+.nb-work{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:14px 14px 12px}
+.wk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.wk-k{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.nb-work.turn .wk-k{color:#e8590c}
+.wk-q{margin:0 0 10px;font-weight:600;font-size:calc(16px*var(--rs,1));line-height:1.5}
+.wk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wk li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--paper-2,rgba(127,127,127,.08))}
+.wk-i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(10,132,255,.14);color:var(--accent);font-size:12.5px;font-weight:800;margin-top:2px}
+.wk-b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wk-m{font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Times New Roman',serif;font-size:calc(20px*var(--rs,1));line-height:1.45;overflow-x:auto;white-space:pre;padding-bottom:1px}
+.wk-n{font-size:13.5px;color:var(--ink-3);line-height:1.35}
+.wk li.ans{background:rgba(52,199,89,.14);box-shadow:inset 0 0 0 1.5px rgba(52,199,89,.7)}
+.wk li.ans .wk-i{background:rgba(52,199,89,.9);color:#fff}
+.wk li.ans .wk-m{font-weight:700}
+.wk li.hide{cursor:pointer}
+.wk li.hide .wk-b{filter:blur(7px);user-select:none}
+.wk li.hide:after{content:"Tap to check";grid-column:2;margin-top:-26px;justify-self:start;font-size:12px;font-weight:700;color:#e8590c;filter:none}
+.wk-tip{margin:10px 0 0;font-size:14.5px;line-height:1.5}
+.wk-tip span{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:rgba(255,159,10,.2);color:#b25e00;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.wk-fig{margin:4px 0 10px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;font-size:.82em;line-height:1.1}
+.fr i{font-style:normal;padding:0 3px}
+.fr i:first-child{border-bottom:1.5px solid currentColor}
+.mm{font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Times New Roman',serif;font-size:1.12em;white-space:nowrap}
+mark{background:rgba(255,214,10,.35);color:inherit;border-radius:4px;padding:0 3px}
+.nb-method .mth{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.mth li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--rule)}
+.mth-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:15px}
+.mth-t{font-size:calc(16px*var(--rs,1));line-height:1.45;font-weight:560}
+.mth-note{margin:10px 0 0;font-size:14px;color:var(--ink-3)}
+.fxc code.fxm{font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Times New Roman',serif;font-size:calc(19px*var(--rs,1));white-space:pre-wrap}
+.fxc code.fxm .fr{font-size:.95em}
+/* SIDBI: short sheets, typed answers, exam day */
+.nv-short>.nb:first-child{margin-top:0}
+.sheet{break-inside:avoid-page}
+.sheet .sec-h a{color:inherit;text-decoration:none}
+.wtask{max-width:860px}
+.wq p{margin:0 0 .7em;white-space:pre-wrap}
+.wsk{margin:14px 0 0}.wsk summary{cursor:pointer;font-weight:650}
+.wbar{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0 8px;font-size:14px;color:var(--ink-2)}
+.wbar b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:16px}
+.wbar .ok b{color:#1f8f46}.wbar .low b{color:#d9480f}
+.wta{width:100%;min-height:46vh;box-sizing:border-box;padding:16px;border-radius:14px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;resize:vertical}
+.wta:focus{outline:2px solid var(--accent);outline-offset:1px}
+.wcmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:18px}
+.wm p{margin:0 0 .75em;line-height:1.62;font-size:calc(15.5px*var(--rs,1))}
+.wm .wm-b{padding-left:18px;position:relative}.wm .wm-b:before{content:"";position:absolute;left:4px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.wcmp+.note{margin-top:14px}
+.wsc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.wex{display:flex;flex-direction:column}
+.wtabs{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--rule);flex:none}
+.wtabs button{flex:none;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:650;font-size:14px;cursor:pointer;min-height:44px}
+.wtabs button small{font-weight:500;color:var(--ink-3)}
+.wtabs button.has{border-color:#1f8f46}.wtabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}.wtabs button.on small{color:rgba(255,255,255,.85)}
+.wt-c{flex:none;margin-left:auto;font-size:13.5px;color:var(--ink-3);padding-left:10px}
+.wbody{flex:1;overflow:auto;padding:18px 16px 24px;max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+
+/* phones: tables get the width, not the padding */
+@media (max-width: 640px) {
+  table, table td, table tbody th { font-size: 14px; line-height: 1.45; }
+  table thead th { font-size: 11px; }
+  table th { padding: 10px 9px !important; }
+  table td { padding: 10px 9px !important; }
+}
+textarea { font-family: inherit; }
