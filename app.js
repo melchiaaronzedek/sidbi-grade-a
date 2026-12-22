@@ -11,7 +11,7 @@
 
 var EXAM = new Date(2026, 11, 27, 9, 0, 0);      // Phase I and Phase II, Sunday 27 December 2026 (SIDBI Advt. 8/2026-27)
 var MAINS = EXAM;
-var VER = "3a81a1ceef";
+var VER = "566645a8ed";
 var BRAND = "SIDBI Compass";
 
 /* ── helpers ── */
@@ -825,7 +825,7 @@ function desc(id) { return (D.desc || []).filter(function (q) { return q.id === 
 function writtenCount() { var n = 0; Object.keys(ST.wr).forEach(function (k) { var x = ST.wr[k]; if (!x || typeof x !== "object") return; if (x.ans) Object.keys(x.ans).forEach(function (i) { if (wc(x.ans[i]) > 40) n++; }); else if (x.done && wc(x.t) > 40) n++; }); return n; }
 var WK = { essay: "Essays", letter: "Letters and office notes", precis: "Precis", comprehension: "Comprehension" };
 function wTarget(q) { return q.words || (q.m === 15 ? 280 : q.m === 10 ? 190 : 250); }
-function wMins(q) { return q.mins || (q.m === 15 ? 17 : q.m === 10 ? 12 : 20); }
+function wMins(q) { return q.mins || (q.m === 15 ? 16 : q.m === 10 ? 12 : 20); }
 function hb(x) { return h(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 function modelHTML(q, long) { var L = long ? q.modelLong : q.model; return '<div class="wm">' + (L || []).map(function (x) { return /^[•\-]\s/.test(x) ? '<p class="wm-b">' + hb(x.replace(/^[•\-]\s/, "")) + '</p>' : '<p>' + hb(x).replace(/\n/g, "<br>") + '</p>'; }).join("") + '</div>'; }
 function skelHTML(q) { return '<ol class="pts">' + (q.skeleton || []).map(function (x) { return '<li>' + h(x) + '</li>'; }).join("") + '</ol>'; }
@@ -906,7 +906,7 @@ V["wset"] = function (id) {
   var i = Math.min(x.i || 0, Q.length - 1), host = document.createElement("div"); host.className = "exam wex";
   host.innerHTML = '<div class="ex-top"><div class="ex-id"><b>' + h(s.label) + '</b><span>' + h(s.choose ? 'Attempt 4 of 10: two of 15 marks and two of 10' : 'Three answers, 75 marks') + '</span></div><div class="ex-tools"><div class="ex-clock" id="wclk" role="timer"><small>Time left</small><b>--:--</b></div></div></div>' +
     '<div class="wtabs"></div><div class="wbody"></div>';
-  function tabs() { el(".wtabs", host).innerHTML = Q.map(function (q, k) { var n = wc((x.ans || {})[q.id]); return '<button data-i="' + k + '" class="' + (k === i ? 'on ' : '') + (n > 5 ? 'has' : '') + '">Q' + (k + 1) + ' <small>' + q.m + 'm' + (n ? ' · ' + n + 'w' : '') + '</small></button>'; }).join("") + '<span class="wt-c">' + picks().length + (s.choose ? ' of ' + s.choose : ' of ' + Q.length) + ' typed</span>'; }
+  function tabs() { el(".wtabs", host).innerHTML = Q.map(function (q, k) { var n = wc((x.ans || {})[q.id]); return '<button data-i="' + k + '" class="' + (k === i ? 'on ' : '') + (n > 5 ? 'has' : '') + '">Q' + (k + 1) + ' <small>' + q.m + ' marks' + (n ? ' · ' + n + 'w' : '') + '</small></button>'; }).join("") + '<span class="wt-c">' + picks().length + (s.choose ? ' of ' + s.choose : ' of ' + Q.length) + ' typed</span>'; }
   function body() {
     var q = Q[i];
     el(".wbody", host).innerHTML = '<div class="wq qstem">' + h(q.q).split(/\n+/).map(function (p) { return '<p>' + p + '</p>'; }).join("") + '</div><div class="wbar"><span><b data-w>0</b> words</span><span class="muted">' + q.m + ' marks, about ' + wTarget(q) + ' words in ' + wMins(q) + ' min</span></div><textarea class="wta" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>' +
