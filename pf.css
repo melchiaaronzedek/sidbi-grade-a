@@ -102,3 +102,7 @@ mark{background:rgba(255,214,10,.35);color:inherit;border-radius:4px;padding:0 3
   table td { padding: 10px 9px !important; }
 }
 textarea { font-family: inherit; }
+.mm{white-space:normal;overflow-wrap:anywhere}
+.nt-scroll{overflow-x:auto}
+.nt-scroll td,.nt-scroll th{overflow-wrap:normal;word-break:normal;hyphens:auto}
+@media (max-width:640px){.nt-scroll td{min-width:92px}.nt-scroll thead th{hyphens:none}}

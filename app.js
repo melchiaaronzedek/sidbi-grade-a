@@ -11,7 +11,7 @@
 
 var EXAM = new Date(2026, 11, 27, 9, 0, 0);      // Phase I and Phase II, Sunday 27 December 2026 (SIDBI Advt. 8/2026-27)
 var MAINS = EXAM;
-var VER = "566645a8ed";
+var VER = "4e33678245";
 var BRAND = "SIDBI Compass";
 
 /* ── helpers ── */
@@ -350,17 +350,17 @@ var PYQ_RE = /\s*((?:\{(?:PYQ|SIDBI)(?: [\d, ]+)?\}\s*)+)$/;
 function hx(s) {
   s = s == null ? "" : String(s);
   var m = s.match(PYQ_RE);
-  if (!m) return { t: h(s), hot: false };
+  if (!m) return { t: hb(s), hot: false };
   var tags = "", re = /\{(PYQ|SIDBI)(?: ([\d, ]+))?\}/g, x, uiic = false;
   while ((x = re.exec(m[1]))) {
     var ys = x[2] ? x[2].split(/,\s*/).filter(Boolean) : [];
     if (x[1] === "SIDBI") { uiic = true; tags += ' <span class="pyq y26" title="Asked in SIDBI Grade A' + (ys.length ? ": " + ys.join(", ") : "") + '">SIDBI' + (ys.length ? " " + ys.map(function (y) { return "’" + y.slice(2); }).join(" ") : "") + '</span>'; continue; }
     tags += ' <span class="pyq" title="Asked in another exam' + (ys.length ? ": " + ys.join(", ") : "") + '">' + (ys.length ? "Asked " + ys.map(function (y) { return "’" + y.slice(2); }).join(" ") : "Asked") + '</span>';
   }
-  return { t: h(s.replace(PYQ_RE, "")) + tags, hot: true, uiic: uiic };
+  return { t: hb(s.replace(PYQ_RE, "")) + tags, hot: true, uiic: uiic };
 }
 function nb(b) {
-  var t = b.title || b.imp ? '<h4 class="nb-t">' + (b.imp ? '<span class="mr">Must read</span>' : '') + h(b.title || "") + '</h4>' : '';
+  var t = b.title || b.imp ? '<h4 class="nb-t">' + (b.imp ? '<span class="mr">Must read</span>' : '') + hb(b.title || "") + '</h4>' : '';
   var any = false;
   function li(x) { var r = hx(x); any = any || r.hot; return '<li' + (r.hot ? ' class="hot"' : '') + '>' + r.t + '</li>'; }
   var out = "";
@@ -383,12 +383,12 @@ function nb(b) {
     case "mnemonic": return '<div class="nb nb-mn' + (b.imp ? ' imp' : '') + '"><h4 class="nb-t">' + h(b.title || "Mnemonic") + '</h4><div class="mn-k">' + h(b.key) + '</div><div class="mn-l' + ((b.lines || []).some(function (x) { return String(x.l).length > 2; }) ? ' mn-w' : '') + '">' +
       (b.lines || []).map(function (x) { return '<div><b>' + h(x.l) + '</b><span>' + h(x.t) + '</span></div>'; }).join("") + '</div>' + (b.note ? '<p class="mn-n">' + h(b.note) + '</p>' : '') + '</div>';
     case "callout": var tone = { remember: "Remember", tip: "Tip", trap: "Trap", story: "The story" }[b.tone] || "Note", cb = hx(b.body);
-      return '<div class="nb nb-co co-' + h(b.tone || "remember") + (cb.hot ? ' has-hot' : '') + '"><span class="co-k">' + h(b.title || tone) + '</span><p>' + cb.t + '</p></div>';
+      return '<div class="nb nb-co co-' + h(b.tone || "remember") + (cb.hot ? ' has-hot' : '') + '"><span class="co-k">' + hb(b.title || tone) + '</span><p>' + cb.t + '</p></div>';
     case "formula": out = '<div class="fxg">' + (b.items || []).map(function (f) { return '<div class="fxc"><code class="fxm">' + mx(f.f) + '</code>' + (f.note ? '<span>' + mx(f.note) + '</span>' : '') + '</div>'; }).join("") + '</div>'; break;
-    case "fig": return '<figure class="nb nb-fig">' + (b.title ? '<h4 class="nb-t">' + h(b.title) + '</h4>' : '') + '<div class="fig-s">' + svgSafe(b.svg) + '</div>' + (b.cap ? '<figcaption>' + hx(b.cap).t + '</figcaption>' : '') + '</figure>';
+    case "fig": return '<figure class="nb nb-fig">' + (b.title ? '<h4 class="nb-t">' + hb(b.title) + '</h4>' : '') + '<div class="fig-s">' + svgSafe(b.svg) + '</div>' + (b.cap ? '<figcaption>' + hx(b.cap).t + '</figcaption>' : '') + '</figure>';
     case "solve": return solveHTML(b);
     case "work": return workHTML(b);
-    case "method": return '<div class="nb nb-method' + (b.imp ? ' imp' : '') + '">' + (b.title ? '<h4 class="nb-t">' + h(b.title) + '</h4>' : '<h4 class="nb-t">Method</h4>') +
+    case "method": return '<div class="nb nb-method' + (b.imp ? ' imp' : '') + '">' + (b.title ? '<h4 class="nb-t">' + hb(b.title) + '</h4>' : '<h4 class="nb-t">Method</h4>') +
       '<ol class="mth">' + (b.steps || []).map(function (x, i) { return '<li><span class="mth-n">' + (i + 1) + '</span><span class="mth-t">' + mx(x) + '</span></li>'; }).join("") + '</ol>' + (b.note ? '<p class="mth-note">' + mx(b.note) + '</p>' : '') + '</div>';
     case "text": return '<div class="nb nb-text' + (b.imp ? ' imp' : '') + '">' + t + (b.paras || []).map(function (x) { var r = hx(x); return '<p' + (r.hot ? ' class="hot"' : '') + '>' + r.t + '</p>'; }).join("") + '</div>';
     default: return "";
@@ -408,7 +408,7 @@ function mx(s) {
    rows with "hide" stay covered until tapped, for "Your turn" examples */
 function workHTML(b) {
   var turn = (b.rows || []).some(function (x) { return x.hide; });
-  return (b.title ? '<h4 class="nb-t sol-g">' + h(b.title) + '</h4>' : '') + '<div class="nb nb-work' + (turn ? ' turn' : '') + (/SIDBI/i.test(b.src || "") ? ' has-hot' : '') + '">' +
+  return (b.title ? '<h4 class="nb-t sol-g">' + hb(b.title) + '</h4>' : '') + '<div class="nb nb-work' + (turn ? ' turn' : '') + (/SIDBI/i.test(b.src || "") ? ' has-hot' : '') + '">' +
     (b.src || turn ? '<div class="wk-h">' + (turn ? '<span class="wk-k">Your turn</span>' : '<span class="wk-k">Worked example</span>') + (b.src ? '<span class="pyq' + (/SIDBI/i.test(b.src) ? ' y26' : '') + '">' + h(b.src) + '</span>' : '') + '</div>' : '') +
     (b.q ? '<p class="wk-q">' + mx(b.q) + '</p>' : '') +
     (b.fig ? '<div class="fig-s wk-fig">' + svgSafe(b.fig) + '</div>' : '') +
@@ -457,11 +457,11 @@ function solveHTML(b) {
   var L = "ABCDE", a = String(b.a || "").trim(), o = b.o || [];
   var ok = o.findIndex ? o.findIndex(function (x) { return String(x).trim() === a; }) : -1;
   var pyq = b.src && !/^practice/i.test(b.src);
-  return (b.title ? '<h4 class="nb-t sol-g">' + h(b.title) + '</h4>' : '') + '<div class="nb nb-sol has-hot">' +
+  return (b.title ? '<h4 class="nb-t sol-g">' + hb(b.title) + '</h4>' : '') + '<div class="nb nb-sol has-hot">' +
     '<div class="sol-h"><span class="sol-k">' + (pyq ? "Solved PYQ" : "Worked example") + '</span>' + (pyq ? '<span class="pyq' + (/SIDBI/i.test(b.src) ? ' y26' : '') + '">' + h(b.src) + '</span>' : '') + '</div>' +
-    '<p class="sol-q">' + h(b.q) + '</p>' + (b.svg ? '<div class="fig-s sol-fig">' + svgSafe(b.svg) + '</div>' : '') +
+    '<p class="sol-q">' + mx(b.q) + '</p>' + (b.svg ? '<div class="fig-s sol-fig">' + svgSafe(b.svg) + '</div>' : '') +
     (o.length ? '<ol class="sol-o">' + o.map(function (x, i) { return '<li' + (i === ok ? ' class="ok"' : '') + '><b>' + L[i] + '</b><span>' + h(x) + '</span></li>'; }).join("") + '</ol>' : '') +
-    '<details class="sol-d"><summary><span>Show the full solution</span></summary><ol class="sol-st">' + (b.steps || []).map(function (x) { return '<li>' + h(x) + '</li>'; }).join("") + '</ol>' +
+    '<details class="sol-d"><summary><span>Show the full solution</span></summary><ol class="sol-st">' + (b.steps || []).map(function (x) { return '<li>' + mx(x) + '</li>'; }).join("") + '</ol>' +
       '<p class="sol-a"><span>Answer</span><b>' + h(a) + '</b></p>' + (b.trick ? '<p class="sol-tr"><span>Shortcut</span>' + h(b.trick) + '</p>' : '') + '</details></div>';
 }
 var YLD = { high: "Asked often", med: "Asked sometimes", medium: "Asked sometimes" };
@@ -706,12 +706,12 @@ function topicPage(sk, t) {
   var body = "";
   if (N) {
     body += step("notes", "Learn", notesV4(N));
-    if ((N.formulas || []).length) body += step("formulas", "Formulas, rules and numbers", '<div class="fxg">' + N.formulas.map(function (f) { return '<div class="fxc reveal"><code>' + h(f.f) + '</code>' + (f.note ? '<span>' + h(f.note) + '</span>' : '') + '</div>'; }).join("") + '</div>');
+    if ((N.formulas || []).length) body += step("formulas", "Formulas, rules and numbers", '<div class="fxg">' + N.formulas.map(function (f) { return '<div class="fxc reveal"><code class="fxm">' + mx(f.f) + '</code>' + (f.note ? '<span>' + mx(f.note) + '</span>' : '') + '</div>'; }).join("") + '</div>');
     if ((N.traps || []).length || (N.method || []).length) body += step("traps", "Traps", '<div class="two">' +
       ((N.method || []).length ? '<div class="note reveal"><h3>How to answer</h3><ol class="pts">' + N.method.map(function (x) { return '<li>' + h(x) + '</li>'; }).join("") + '</ol></div>' : '') +
       ((N.traps || []).length ? '<div class="note trap reveal"><h3>Where marks are lost</h3>' + ul(N.traps) + '</div>' : '') + '</div>');
     if ((N.examples || []).length) body += step("examples", "Worked examples", '<p class="muted reveal" style="margin-top:10px">Try each one first. The answer stays hidden until you ask.</p><div class="exs">' + N.examples.map(function (e, k) {
-      return '<details class="ex reveal"><summary><span class="exn">' + (k + 1) + '</span><span class="exq">' + h(e.q) + '</span></summary><div class="exa"><b>' + h(e.a) + '</b><p>' + h(e.how) + '</p></div></details>'; }).join("") + '</div>');
+      return '<details class="ex reveal"><summary><span class="exn">' + (k + 1) + '</span><span class="exq">' + h(e.q) + '</span></summary><div class="exa"><b>' + h(e.a) + '</b><p>' + mx(e.how) + '</p></div></details>'; }).join("") + '</div>');
   } else body += step("notes", "Learn", '<p class="muted reveal" style="margin-top:12px">The notes for this topic are being written and will appear here on the next update. Its questions below are ready.</p>');
   var vids = (D.videos || {})[tkey(sk, t)] || [];
   if (vids.length) body += step("watch", "Watch", '<p class="muted reveal" style="margin-top:10px">The best classes we found for this topic, best first. Tap to play here.</p><div class="vgrid">' + vids.map(vidCard).join("") + '</div>');
@@ -722,7 +722,7 @@ function topicPage(sk, t) {
   var tbar = '<div class="tbar" id="tbar"><a class="tb-back" href="#/learn" aria-label="All topics">&#8592;</a><span class="tb-tt">' + h(sec.short) + ' · ' + h(t) + '</span>' +
     '<div class="tb-r"><button class="tb-b" data-rs="-1" aria-label="Smaller text">A−</button><button class="tb-b" data-rs="1" aria-label="Larger text">A+</button><button class="tb-b tb-aa" data-rs="cycle" aria-label="Text size">Aa</button></div><i class="tb-prog" id="tprog"></i></div>';
   return tbar + '<article class="study t-' + sec.tone + '"><section class="thero reveal"><div class="th-t"><a class="kicker" href="#/learn">&#8592; ' + h(sec.short) + ' · topic ' + (idx + 1) + ' of ' + list.length + '</a>' +
-      '<h1 class="page-h">' + h(t) + '</h1><p class="lede">' + h(N ? N.why : "") + '</p>' +
+      '<h1 class="page-h">' + h(t) + '</h1><p class="lede">' + hb(N ? N.why : "") + '</p>' +
       '<div class="pills">' + (learned(sk, t) ? '<span class="tag key">Read</span>' : '') + '</div></div>' +
       '<div class="th-stats"><div class="th-s"><b>' + (N ? (N.chapters || []).length : 0) + '</b><span>chapters</span></div><div class="th-s"><b>' + qs.length + '</b><span>questions</span></div>' +
         '<div class="th-s ring">' + miniRing(st.acc == null ? 0 : st.acc / 100, 62) + '<div><b>' + (st.acc == null ? '—' : st.acc + '%') + '</b><span>' + (st.acc == null ? 'not practised' : 'your accuracy') + '</span></div></div></div>' +
@@ -808,7 +808,7 @@ V["short"] = function (sk) {
   if (!sk) return head + P3.map(function (s, i) {
     return '<section class="band"><div class="band-h"><h2 class="sec-h reveal">' + (i + 1) + '. ' + h(s.name) + '</h2><a class="muted reveal" href="#/short/' + s.k + '">Read as one page' + arr() + '</a></div><div class="list" style="margin-top:16px">' + s.topics.map(function (t, j) {
       var N = D.notes[tkey(s.k, t.n)];
-      return '<a class="item reveal' + (learned(s.k, t.n) ? ' done' : '') + '" href="' + learnHref(s.k, t.n) + '"><span class="num">' + (j + 1) + '</span><span><span class="t">' + h(t.n) + '</span><span class="d">' + (N ? h(N.why || "") : 'Being written') + '</span></span><span class="end">' + (learned(s.k, t.n) ? 'Read' : '') + '</span></a>'; }).join("") + '</div></section>';
+      return '<a class="item reveal' + (learned(s.k, t.n) ? ' done' : '') + '" href="' + learnHref(s.k, t.n) + '"><span class="num">' + (j + 1) + '</span><span><span class="t">' + h(t.n) + '</span><span class="d">' + (N ? hb(N.why || "") : 'Being written') + '</span></span><span class="end">' + (learned(s.k, t.n) ? 'Read' : '') + '</span></a>'; }).join("") + '</div></section>';
   }).join("") + foot();
   return head + S[0].topics.map(function (t) {
     var N = D.notes[tkey(sk, t.n)], B = N && (N.short || {}).blocks || [];
@@ -826,7 +826,7 @@ function writtenCount() { var n = 0; Object.keys(ST.wr).forEach(function (k) { v
 var WK = { essay: "Essays", letter: "Letters and office notes", precis: "Precis", comprehension: "Comprehension" };
 function wTarget(q) { return q.words || (q.m === 15 ? 280 : q.m === 10 ? 190 : 250); }
 function wMins(q) { return q.mins || (q.m === 15 ? 16 : q.m === 10 ? 12 : 20); }
-function hb(x) { return h(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+function hb(x) { return h(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[([^\]\/]+)\/([^\]]+)\]\]/g, '<span class="fr"><i>$1</i><i>$2</i></span>').replace(/\s*\{(PYQ|SIDBI)(?: ([\d, ]+))?\}/g, function (_, k, y) { return ' <span class="pyq' + (k === "SIDBI" ? ' y26' : '') + '">' + (k === "SIDBI" ? "SIDBI" : "Asked") + (y ? " " + y.split(/,\s*/).filter(Boolean).map(function (v) { return "’" + v.slice(2); }).join(" ") : "") + '</span>'; }); }
 function modelHTML(q, long) { var L = long ? q.modelLong : q.model; return '<div class="wm">' + (L || []).map(function (x) { return /^[•\-]\s/.test(x) ? '<p class="wm-b">' + hb(x.replace(/^[•\-]\s/, "")) + '</p>' : '<p>' + hb(x).replace(/\n/g, "<br>") + '</p>'; }).join("") + '</div>'; }
 function skelHTML(q) { return '<ol class="pts">' + (q.skeleton || []).map(function (x) { return '<li>' + h(x) + '</li>'; }).join("") + '</ol>'; }
 function wSrc(q) { return q.src ? ' <span class="pyq y26">' + h(q.src) + '</span>' : ''; }
